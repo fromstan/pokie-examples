@@ -69,11 +69,11 @@ The repository root is also a runnable POKIE game package. Its entry is the dete
 Slot, so the normal POKIE tools can load it without a separate build step:
 
 ```bash
-npx --package @fromstan/pokie-cli pokie dev .
+npx @fromstan/pokie-cli dev .
 ```
 
 This opens the standalone dev client for the Fixture Slot. To start POKIE Studio's first-time
-project workflow, run `npx --package @fromstan/pokie-cli pokie` with no project argument; create or
+project workflow, run `npx @fromstan/pokie-cli` with no project argument; create or
 open a project there, then use its Play, Simulation, Replay, Build, Outcome and Stake tabs.
 
 ## Building and deployment
