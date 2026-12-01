@@ -15,7 +15,7 @@ import {
     VideoSlotSessionSerializer,
     VideoSlotWinCalculator,
     WaysWinCalculator,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 import {MixedEvaluatorsConfig} from "./MixedEvaluatorsConfig.ts";
 
 const config = new MixedEvaluatorsConfig();

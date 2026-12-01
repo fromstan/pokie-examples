@@ -1,4 +1,4 @@
-import {CustomLinesDefinitions, Paytable, SymbolsSequence, VideoSlotConfig} from "@fromstan/pokie/browser";
+import {CustomLinesDefinitions, Paytable, SymbolsSequence, VideoSlotConfig} from "@fromstan/pokie-core/browser";
 
 export class MegawaysStyleConfig extends VideoSlotConfig {
     public static readonly REELS_NUMBER = 6;

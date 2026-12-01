@@ -12,7 +12,7 @@ import {
     VideoSlotWithFreeGamesSession,
     VideoSlotWithFreeGamesSessionSerializer,
     VideoSlotWithResizableGridSession,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 export type AnyVideoSlotSession = VideoSlotSession | VideoSlotWithFreeGamesSession | VideoSlotWithResizableGridSession;
 

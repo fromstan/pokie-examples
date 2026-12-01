@@ -1,4 +1,4 @@
-import {LinesDefinitionsFor5x3, Paytable, SymbolsSequence, VideoSlotConfig} from "@fromstan/pokie/browser";
+import {LinesDefinitionsFor5x3, Paytable, SymbolsSequence, VideoSlotConfig} from "@fromstan/pokie-core/browser";
 
 const gemCountMultiplier = (count: number): number => {
     if (count <= 4) return 1;

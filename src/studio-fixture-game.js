@@ -2,7 +2,7 @@ import {
     createStudioFixtureGameSession,
     STUDIO_FIXTURE_SEED,
     VideoSlotWithFreeGamesSessionSerializer,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 const game = {
     getInfo() {

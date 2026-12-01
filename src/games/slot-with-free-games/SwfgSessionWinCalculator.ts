@@ -6,7 +6,7 @@ import {
     WinningLineDescribing,
     WinningScatter,
     WinningScatterDescribing,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 export class SwfgSessionWinCalculator extends VideoSlotWinCalculator {
     private static config: SwfgConfig;

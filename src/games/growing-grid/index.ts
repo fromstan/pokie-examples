@@ -17,7 +17,7 @@ import {
     VideoSlotSessionSerializer,
     VideoSlotWinCalculator,
     VideoSlotWithResizableGridSession,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 import {GrowingGridConfig} from "./GrowingGridConfig.ts";
 
 const config = new GrowingGridConfig();

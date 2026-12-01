@@ -20,6 +20,6 @@
         "vite": "^4.3.9"
     },
     "dependencies": {
-        "@fromstan/pokie": "file:../pokie"
+        "@fromstan/pokie-core": "2.0.1"
     }
 }

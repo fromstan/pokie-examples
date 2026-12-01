@@ -3,7 +3,7 @@ import {
     SymbolsCombinationDescribing,
     SymbolsCombinationsAnalyzer,
     SymbolsCombinationsGenerator,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 export type SymbolPosition = {
     x: number;

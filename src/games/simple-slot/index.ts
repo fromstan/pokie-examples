@@ -22,7 +22,7 @@ import {
     VideoSlotConfig,
     VideoSlotSession,
     VideoSlotSessionSerializer,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 /*
 Let's create the game configuration.

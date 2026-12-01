@@ -3,7 +3,7 @@ import {
     STUDIO_FIXTURE_SEED,
     VideoSlotWithFreeGamesSession,
     VideoSlotWithFreeGamesSessionSerializer,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 import {
     customScenarios,
 } from "../slot-with-free-games/index.ts";

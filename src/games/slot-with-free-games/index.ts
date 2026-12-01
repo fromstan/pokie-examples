@@ -17,7 +17,7 @@ import {
     SymbolsCombinationsGenerator,
     VideoSlotSession,
     VideoSlotWithFreeGamesSessionSerializer,
-} from "@fromstan/pokie/browser";
+} from "@fromstan/pokie-core/browser";
 import {SwfgConfig} from "./SwfgConfig.ts";
 import {SwfgSession} from "./SwfgSession.ts";
 import {SwfgSessionWinCalculator} from "./SwfgSessionWinCalculator.ts";
