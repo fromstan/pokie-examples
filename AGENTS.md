@@ -20,4 +20,4 @@ Examples are not published to npm. When a new core version is released:
 4. Tag the merged commit as `vX.Y.Z` to match the package release.
 
 Do not add npm publish steps here. The release order lives in
-[`sta-ger/pokie/RELEASING.md`](https://github.com/sta-ger/pokie/blob/develop/RELEASING.md).
+[`fromstan/pokie/RELEASING.md`](https://github.com/fromstan/pokie/blob/develop/RELEASING.md).
