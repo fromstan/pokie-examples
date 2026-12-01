@@ -101,9 +101,9 @@ const EXAMPLES_UI_CSS = `
     position: relative;
     padding: 16px;
     overflow: hidden;
-    border: 1px solid #254a54;
+    border: 1px solid #e1dbcf;
     border-radius: 18px;
-    background: #14323b;
+    background: #f1eee7;
 }
 .pokie-examples-reels { position: relative; z-index: 1; }
 .pokie-examples-reels-grid { display: flex; align-items: stretch; gap: 6px; }
@@ -115,9 +115,9 @@ const EXAMPLES_UI_CSS = `
     height: clamp(42px, 7.4vw, 64px);
     padding: 2px;
     overflow: hidden;
-    border: 1px solid #dcd6ca;
+    border: 1px solid #ddd7cb;
     border-radius: 10px;
-    background: var(--cell-bg, #f6f2e8);
+    background: var(--cell-bg, #fffdf8);
     color: #2b3235;
     font-size: clamp(.62rem, 1.45vw, .92rem);
     font-weight: 800;
@@ -127,14 +127,14 @@ const EXAMPLES_UI_CSS = `
     transition: background-color .12s ease;
 }
 .pokie-examples-cell[data-symbol="Wild"] {
-    background: var(--cell-bg, #f1dda2);
+    background: var(--cell-bg, #f7e6b3);
     color: #6d4a00;
-    border-color: #dec98e;
+    border-color: #e2c985;
 }
 .pokie-examples-cell[data-symbol^="Scatter"] {
-    background: var(--cell-bg, #efc9b7);
+    background: var(--cell-bg, #f6d6c9);
     color: #7a2d12;
-    border-color: #dcb3a2;
+    border-color: #e5b8a5;
 }
 .pokie-examples-cell[data-symbol="Ace"] { color: #7d2d36; }
 .pokie-examples-cell[data-symbol="King"] { color: #4c3b7a; }
@@ -154,38 +154,38 @@ const EXAMPLES_UI_CSS = `
 .pokie-examples-stat {
     min-width: 0;
     padding: 8px 10px;
-    border: 1px solid #2a4d57;
+    border: 1px solid #e1dbcf;
     border-radius: 12px;
-    background: #1b3b44;
+    background: #fffdf8;
 }
-.pokie-examples-stat-label { display: block; color: #9db6bf; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.pokie-examples-stat-label { display: block; color: #7b8790; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .pokie-examples-stat strong {
     display: block;
     margin-top: 2px;
     overflow: hidden;
-    color: #f7fbfc;
+    color: #1c2528;
     font-size: clamp(.95rem, 2.2vw, 1.18rem);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.pokie-examples-stat-win strong { color: #f2c86b; }
-.pokie-examples-stat-win.has-win { border-color: #7c6734; background: #2a3a32; }
-.pokie-examples-multiplier { display: block; margin-top: 1px; color: #e7c880; font-size: .66rem; font-weight: 700; }
+.pokie-examples-stat-win strong { color: #8a5a00; }
+.pokie-examples-stat-win.has-win { border-color: #e2c985; background: #fbf3df; }
+.pokie-examples-multiplier { display: block; margin-top: 1px; color: #8a5a00; font-size: .66rem; font-weight: 700; }
 .pokie-examples-features { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pokie-examples-chip {
     display: inline-flex;
     align-items: baseline;
     gap: .3rem;
     padding: .32rem .55rem;
-    border: 1px solid #2a4d57;
+    border: 1px solid #e1dbcf;
     border-radius: 999px;
-    background: #1b3b44;
-    color: #c6d9df;
+    background: #fffdf8;
+    color: #536268;
     font-size: .7rem;
     font-weight: 600;
 }
-.pokie-examples-chip strong { color: #fff; font-weight: 800; }
+.pokie-examples-chip strong { color: #1c2528; font-weight: 800; }
 .pokie-examples-controls { display: flex; flex-direction: column; gap: 10px; padding: 16px 2px 2px; }
 .pokie-examples-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pokie-examples-ui-button {
