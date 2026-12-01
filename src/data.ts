@@ -12,10 +12,23 @@ import {
     VideoSlotWithFreeGamesSession,
     VideoSlotWithFreeGamesSessionSerializer,
     VideoSlotWithResizableGridSession,
-    type BetModeSelecting,
-} from "pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 export type AnyVideoSlotSession = VideoSlotSession | VideoSlotWithFreeGamesSession | VideoSlotWithResizableGridSession;
+
+// Same feature-detection shape as pokie's own internal supportsBetModeSelecting -- AnyVideoSlotSession
+// never types setBetMode() itself, since bet-mode selection is an opt-in decorator
+// (VideoSlotWithBetModesSession), not part of every session's own interface.
+function supportsBetMode(
+    session: AnyVideoSlotSession,
+): session is AnyVideoSlotSession & {getBetModeId(): string; setBetMode(modeId: string): void; getAvailableBetModeIds(): string[]} {
+    const candidate = session as Partial<{getBetModeId(): string; setBetMode(modeId: string): void; getAvailableBetModeIds(): string[]}>;
+    return (
+        typeof candidate.getBetModeId === "function" &&
+        typeof candidate.setBetMode === "function" &&
+        typeof candidate.getAvailableBetModeIds === "function"
+    );
+}
 
 let localSession: AnyVideoSlotSession;
 let localSerializer: VideoSlotSessionSerializer | VideoSlotWithFreeGamesSessionSerializer;
@@ -44,28 +57,41 @@ export const getInitialData = async (): Promise<
     });
 };
 
-export const getRoundData = async (): Promise<VideoSlotRoundNetworkData | VideoSlotWithFreeGamesRoundNetworkData> => {
+// `bet`/`modeId` mirror pokie's own SpinCommandHandler: applied via setBet()/setBetMode() before
+// play(), so an unsupported mode (no session in this bet-mode's own getAvailableBetModeIds(), or a
+// session that never opted into bet-mode selection at all) rejects the same way a real server would
+// reject it, by throwing synchronously inside this Promise executor -- which the executor's own
+// implicit try/catch turns into a rejected promise a caller's .catch() can show as a retryable error.
+export const getRoundData = async (
+    bet?: number,
+    modeId?: string,
+): Promise<VideoSlotRoundNetworkData | VideoSlotWithFreeGamesRoundNetworkData> => {
     return new Promise((res) => {
+        if (bet !== undefined) {
+            localSession.setBet(bet);
+        }
+        if (modeId !== undefined) {
+            if (!supportsBetMode(localSession)) {
+                throw new Error("This game does not support bet mode selection.");
+            }
+            localSession.setBetMode(modeId);
+        }
         localSession.play();
         onAfterRoundPlayed?.(localSession);
         res(localSerializer.getRoundData(localSession as VideoSlotWithFreeGamesSession));
     });
 };
 
-// The package Player reports raw choice values through its callbacks.  Examples apply those choices
-// to the same live local session that Play/scenario actions consume, then return the serializer's
-// authoritative current view so a control never becomes a cosmetic selection.
 export function selectBet(bet: number): VideoSlotInitialNetworkData | VideoSlotWithFreeGamesInitialNetworkData {
     localSession.setBet(bet);
     return localSerializer.getInitialData(localSession as VideoSlotWithFreeGamesSession);
 }
 
 export function selectBetMode(modeId: string): VideoSlotInitialNetworkData | VideoSlotWithFreeGamesInitialNetworkData | undefined {
-    const modeSelecting = localSession as Partial<BetModeSelecting>;
-    if (typeof modeSelecting.setBetMode !== "function") {
+    if (!supportsBetMode(localSession)) {
         return undefined;
     }
-    modeSelecting.setBetMode(modeId);
+    localSession.setBetMode(modeId);
     return localSerializer.getInitialData(localSession as VideoSlotWithFreeGamesSession);
 }
 
@@ -93,18 +119,14 @@ export const getAnyWinData = async () => {
 };
 
 export const getCustomScenarioData = async (scenarioId: string) => {
-    // PC-12's shared fixture must use the same one-spin-at-a-time feature search as Studio's public
-    // Find free games action. Simulation normally makes an initial setup spin before its own loop,
-    // which is appropriate for instructional examples but would make the seeded parity round differ.
-    // The fixture can be served from an isolated install of the candidate package while this module
-    // is transformed by Vite.  Use the feature capability rather than constructor identity, which
-    // can differ across those otherwise equivalent module instances.
-    if (scenarioId === "fg" && typeof (localSession as Partial<VideoSlotWithFreeGamesSession>).getWonFreeGamesNumber === "function") {
+    // Match the shared fixture's public feature search without an extra setup spin.
+    const featureSession = localSession as Partial<VideoSlotWithFreeGamesSession>;
+    if (scenarioId === "fg" && typeof featureSession.getWonFreeGamesNumber === "function") {
         for (let attempt = 0; attempt < 100000; attempt++) {
             localSession.play();
-            if (localSession.getWonFreeGamesNumber() > 0) {
+            if (featureSession.getWonFreeGamesNumber() > 0) {
                 onAfterRoundPlayed?.(localSession);
-                return localSerializer.getRoundData(localSession);
+                return localSerializer.getRoundData(localSession as VideoSlotWithFreeGamesSession);
             }
         }
         throw new Error("No free-games round was found within 100000 spins.");

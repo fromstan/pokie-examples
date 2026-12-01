@@ -3,4 +3,4 @@ import {createFixtureSession, fixtureScenarios, fixtureSessionSerializer} from "
 import {initializeUi} from "./ui/ui.ts";
 
 initializeData(createFixtureSession(), fixtureSessionSerializer, fixtureScenarios);
-void initializeUi(document.getElementById("ui") as HTMLDivElement, fixtureScenarios as unknown as [string, string][]);
+void initializeUi(document.getElementById("ui") as HTMLDivElement, fixtureScenarios.map(([id, label]) => [id, label]));

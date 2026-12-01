@@ -9,9 +9,12 @@ import {
     deriveWinHighlights,
     createPlayerRoundElements,
     renderPlayerRound,
+    clearConnectionError,
+    renderConnectionError,
+    isVideoSlotRoundResponse,
     type VideoSlotRoundResponse,
-} from "pokie/client/player";
-import {VideoSlotWithFreeGamesInitialNetworkData, type VideoSlotWithFreeGamesRoundNetworkData} from "pokie/browser";
+} from "@fromstan/pokie-core/client/player";
+import {VideoSlotWithFreeGamesInitialNetworkData, type VideoSlotWithFreeGamesRoundNetworkData} from "@fromstan/pokie-core/browser";
 import {getInitialData, selectBet, selectBetMode} from "../data.ts";
 import {getAnyWin, getCustomScenario, getSymbolWin, play, setRoundRenderer} from "./utils.ts";
 
@@ -20,7 +23,7 @@ export const EXAMPLES_UI_STYLE_ID = "pokie-examples-ui-presentation";
 // The examples used to load Bootstrap dynamically from this shared entrypoint. Keep the outer
 // example controls self-contained instead: a package consumer should not need a CDN script merely
 // to make Play, Win and Scenarios usable. Player-specific markup and styles remain exclusively in
-// pokie/client/player.
+// @fromstan/pokie-core/client/player.
 const EXAMPLES_UI_CSS = `
 .pokie-examples-ui { box-sizing: border-box; width: min(100% - 2rem, 600px); margin: 0 auto; color: #212529; font-family: system-ui, sans-serif; }
 .pokie-examples-ui *, .pokie-examples-ui *::before, .pokie-examples-ui *::after { box-sizing: border-box; }
@@ -60,22 +63,30 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
         '<h1>' + document.title.replace(" with POKIE", "") + '</h1>' +
         '<a href="index.html">&larr; All examples</a></header>' +
         '<section data-player-root></section>' +
+        '<div id="customInfo"></div>' +
+        '<section id="roundError" hidden><p id="roundErrorMessage"></p>' +
+        '<details><summary>Technical details</summary><pre id="roundErrorDetail"></pre></details>' +
+        '<button id="roundRetryButton" type="button">Retry</button>' +
+        '<button id="roundReconnectButton" type="button">Reconnect</button></section>' +
         '<div class="pokie-examples-actions"><button id="playButton" type="button" class="pokie-examples-ui-button pokie-examples-play">Play</button><button id="playWinButton" type="button" class="pokie-examples-ui-button pokie-examples-play">Win</button>' +
         '<div class="pokie-examples-scenarios"><button id="scenariosButton" class="pokie-examples-ui-button pokie-examples-scenarios-toggle" type="button" aria-expanded="false" aria-controls="dropDownList">Scenarios</button><ul id="dropDownList" class="pokie-examples-scenarios-menu" hidden></ul></div></div>';
 
     const initialData = (await getInitialData()) as VideoSlotWithFreeGamesInitialNetworkData;
     const playerRoot = div.querySelector<HTMLElement>("[data-player-root]");
     if (playerRoot === null) {
-        throw new Error("Missing canonical player mount point.");
+        throw new Error("Missing player mount point.");
     }
     const elements = createPlayerRoundElements(playerRoot);
     const render = (round: VideoSlotRoundResponse) => {
-        // Round payloads intentionally contain only changing session state.  The canonical player
+        // Round payloads intentionally contain only changing session state.  The shared player
         // also needs the session's stable presentation data (paytable and paylines), exactly as
-        // Studio carries it alongside its RoundArtifact presentation.  Keep that initial contract
+        // Studio carries it alongside its RoundRecord presentation.  Keep that initial shape
         // when applying each round instead of letting an otherwise equivalent settled round lose
         // its player-owned table and line controls.
         const playerRound = {...initialData, ...round};
+        if (!isVideoSlotRoundResponse(playerRound)) {
+            throw new Error("The example did not provide a video-slot round.");
+        }
         const totalWin = deriveTotalWin(playerRound);
         const bet = typeof playerRound.bet === "number" ? playerRound.bet : undefined;
         renderPlayerRound(elements, {
@@ -109,8 +120,37 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
     const playWinButton = div.querySelector<HTMLButtonElement>("#playWinButton")!;
     const scenariosButton = div.querySelector<HTMLButtonElement>("#scenariosButton")!;
     const list = div.querySelector<HTMLUListElement>("#dropDownList")!;
-    playButton.onclick = () => void play();
-    playWinButton.onclick = () => void getAnyWin();
+    const errorContainer = div.querySelector<HTMLElement>("#roundError")!;
+    const errorMessage = div.querySelector<HTMLElement>("#roundErrorMessage")!;
+    const errorDetail = div.querySelector<HTMLElement>("#roundErrorDetail")!;
+    const retryButton = div.querySelector<HTMLButtonElement>("#roundRetryButton")!;
+    const reconnectButton = div.querySelector<HTMLButtonElement>("#roundReconnectButton")!;
+    const runRound = async (action: () => Promise<void>): Promise<void> => {
+        playButton.disabled = true;
+        playWinButton.disabled = true;
+        try {
+            await action();
+            clearConnectionError(errorContainer);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            const detail = error instanceof Error ? error.stack ?? message : message;
+            renderConnectionError(
+                {container: errorContainer, message: errorMessage, detail: errorDetail, retryButton},
+                `Round failed: ${message}`,
+                detail,
+                () => void runRound(action),
+            );
+            reconnectButton.onclick = () => {
+                clearConnectionError(errorContainer);
+                render(initialData);
+            };
+        } finally {
+            playButton.disabled = false;
+            playWinButton.disabled = false;
+        }
+    };
+    playButton.onclick = () => void runRound(play);
+    playWinButton.onclick = () => void runRound(getAnyWin);
     scenariosButton.onclick = () => {
         const expanded = scenariosButton.getAttribute("aria-expanded") === "true";
         scenariosButton.setAttribute("aria-expanded", String(!expanded));
@@ -130,12 +170,13 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
         item.appendChild(button);
         list.appendChild(item);
     };
-    Object.entries(initialData.paytable["10"] ?? {}).forEach(([symbolId, counts]) => {
+    const paytable = initialData.paytable["10"] ?? Object.values(initialData.paytable)[0] ?? {};
+    Object.entries(paytable).forEach(([symbolId, counts]) => {
         Object.keys(counts).forEach((times) => {
-            appendScenario('Symbol "' + symbolId + '" x ' + times, () => void getSymbolWin(symbolId, Number(times)));
+            appendScenario('Symbol "' + symbolId + '" x ' + times, () => void runRound(() => getSymbolWin(symbolId, Number(times))));
         });
     });
     customScenarios?.forEach(([id, label]) => {
-        appendScenario(label, () => void getCustomScenario(id));
+        appendScenario(label, () => void runRound(() => getCustomScenario(id)));
     });
 };

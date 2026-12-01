@@ -13,7 +13,7 @@ import {
     VideoSlotSessionSerializer,
     VideoSlotWinCalculator,
     WaysWinCalculator,
-} from "pokie";
+} from "@fromstan/pokie-core/browser";
 import {MegawaysStyleConfig} from "./MegawaysStyleConfig.ts";
 
 const config = new MegawaysStyleConfig();

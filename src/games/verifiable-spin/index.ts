@@ -21,7 +21,7 @@ import {
     VideoSlotSession,
     VideoSlotSessionSerializer,
     VideoSlotWinCalculator,
-} from "pokie";
+} from "@fromstan/pokie-core/browser";
 import {VerifiableSpinConfig} from "./VerifiableSpinConfig.ts";
 
 class CountingSymbolsCombinationsGenerator implements SymbolsCombinationsGenerating<string> {

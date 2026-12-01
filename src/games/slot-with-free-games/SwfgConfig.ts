@@ -7,7 +7,7 @@ import {
     SymbolsSequence,
     SymbolsSequenceDescribing,
     VideoSlotWithFreeGamesConfig,
-} from "pokie/browser";
+} from "@fromstan/pokie-core/browser";
 
 export class SwfgConfig extends VideoSlotWithFreeGamesConfig {
     private readonly normalSequences: SymbolsSequence[];

@@ -13,7 +13,7 @@ import {
     WinEvaluationResult,
     WinningLineDescribing,
     WinningScatterDescribing,
-} from "pokie";
+} from "@fromstan/pokie-core/browser";
 import {CascadingClusterConfig} from "./CascadingClusterConfig.ts";
 
 /*

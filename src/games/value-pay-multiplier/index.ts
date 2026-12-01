@@ -21,7 +21,7 @@ import {
     VideoSlotSession,
     VideoSlotSessionSerializer,
     VideoSlotWinCalculator,
-} from "pokie";
+} from "@fromstan/pokie-core/browser";
 import {ValuePayMultiplierConfig} from "./ValuePayMultiplierConfig.ts";
 
 const config = new ValuePayMultiplierConfig();
