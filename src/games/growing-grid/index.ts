@@ -48,7 +48,30 @@ export const afterRoundPlayed = () => {
         container.removeChild(container.children[0]);
     }
     const heights = session.getReelsHeights();
-    const line = document.createElement("div");
+    const card = document.createElement("section");
+    card.className = "pokie-examples-custom-card";
+
+    const heading = document.createElement("h2");
+    heading.className = "pokie-examples-custom-title";
+    heading.innerText = "Growing grid";
+    card.appendChild(heading);
+
+    const line = document.createElement("p");
+    line.className = "pokie-examples-custom-note";
     line.innerText = `Current grid height: ${heights[0]} rows (max ${GrowingGridConfig.MAX_ROWS})`;
-    container.appendChild(line);
+    card.appendChild(line);
+
+    const meter = document.createElement("div");
+    meter.className = "pokie-examples-meter";
+    meter.setAttribute("role", "progressbar");
+    meter.setAttribute("aria-label", "Current grid height");
+    meter.setAttribute("aria-valuemin", String(GrowingGridConfig.BASE_ROWS));
+    meter.setAttribute("aria-valuemax", String(GrowingGridConfig.MAX_ROWS));
+    meter.setAttribute("aria-valuenow", String(heights[0]));
+    const fill = document.createElement("span");
+    fill.style.width = `${(heights[0] / GrowingGridConfig.MAX_ROWS) * 100}%`;
+    meter.appendChild(fill);
+    card.appendChild(meter);
+
+    container.appendChild(card);
 };

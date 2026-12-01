@@ -44,10 +44,10 @@ The site is built from `master` and includes the Fixture Slot page.
 - **Mixed win evaluators** [[Demo](https://fromstan.github.io/pokie-examples/mixed-evaluators.html)]
   [[Code](src/games/mixed-evaluators)] — the same grid evaluated as lines, ways, and clusters at
   once, paid by whichever wins the most.
-- **Fixture Slot — deterministic Player round** [[Demo](https://fromstan.github.io/pokie-examples/fixture-slot.html)]
-  [[Code](src/games/fixture-slot)] — a seeded free-games fixture whose Play control renders through
-  POKIE's public `@fromstan/pokie-core/client/player` surface. It is the shared parity fixture for
-  generated-package, Studio Play and Replay round presentation.
+- **Fixture Slot — deterministic round** [[Demo](https://fromstan.github.io/pokie-examples/fixture-slot.html)]
+  [[Code](src/games/fixture-slot)] — a seeded free-games fixture whose Play control uses the
+  examples' own round-view derivations in their game presentation. It is the shared parity
+  fixture for generated-package, Studio Play and Replay round presentation.
 
 ## Running locally
 
@@ -92,10 +92,11 @@ GitHub Pages via `.github/workflows/deploy-pages.yml`. `npm run pages` (publishi
 
 Each example lives in `src/games/<name>/` (its own `VideoSlotConfig`/session/win-calculator setup)
 plus a matching `<name>.html` entry point and `src/<name>.ts` bootstrap. `src/ui/` (`ui.ts`,
-`utils.ts`) and `src/data.ts` are shared across every example — the generic reels/counters/winning-
-lines rendering and the Play/Simulation plumbing. `src/ui/ui.ts` consumes the same
-`@fromstan/pokie-core/client/player` renderer that Studio and the standalone dev client use, so an
-individual game only needs to describe its own config and win logic, not reimplement the UI.
+`roundView.ts`, `utils.ts`) and `src/data.ts` are shared across every example — the game page's own
+reels, counters, betting controls, winning combinations and paytable rendering, plus the
+Play/Simulation plumbing. `src/ui/roundView.ts` turns an already-computed round response into the
+cells, labels and tables the page draws, so an individual game only needs to describe its own
+config and win logic, not reimplement the UI.
 
 ## Development
 

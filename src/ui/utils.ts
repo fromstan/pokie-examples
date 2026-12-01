@@ -1,7 +1,7 @@
 import type {VideoSlotWithFreeGamesRoundNetworkData} from "@fromstan/pokie-core/browser";
 import {getAnyWinData, getCustomScenarioData, getRoundData, getSymbolWinData} from "../data.ts";
 
-// Examples obtain real rounds locally, but only the package Player renders them.
+// Examples obtain real rounds locally; the examples' own game page renders them.
 let renderRound: ((round: VideoSlotWithFreeGamesRoundNetworkData) => void) | undefined;
 
 export function setRoundRenderer(renderer: (round: VideoSlotWithFreeGamesRoundNetworkData) => void): void {
@@ -10,7 +10,7 @@ export function setRoundRenderer(renderer: (round: VideoSlotWithFreeGamesRoundNe
 
 function present(round: VideoSlotWithFreeGamesRoundNetworkData): void {
     if (renderRound === undefined) {
-        throw new Error("The canonical POKIE player has not been initialized.");
+        throw new Error("The example UI has not been initialized.");
     }
     renderRound(round);
 }

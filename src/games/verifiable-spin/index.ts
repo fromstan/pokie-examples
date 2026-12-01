@@ -72,33 +72,41 @@ export const afterRoundPlayed = () => {
         container.removeChild(container.children[0]);
     }
 
-    const heading = document.createElement("h4");
+    const card = document.createElement("section");
+    card.className = "pokie-examples-custom-card";
+
+    const heading = document.createElement("h2");
+    heading.className = "pokie-examples-custom-title";
     heading.innerText = "Audit trail";
-    container.appendChild(heading);
+    card.appendChild(heading);
 
-    const seedLine = document.createElement("div");
-    seedLine.innerText = `Session seed: ${seed} - rounds drawn so far: ${combinationsGenerator.callCount}`;
-    container.appendChild(seedLine);
+    const seedLine = document.createElement("p");
+    seedLine.className = "pokie-examples-custom-note";
+    seedLine.innerText = `Session seed: ${seed} · rounds drawn so far: ${combinationsGenerator.callCount}`;
+    card.appendChild(seedLine);
 
-    const stopPositionsLine = document.createElement("div");
+    const stopPositionsLine = document.createElement("p");
+    stopPositionsLine.className = "pokie-examples-custom-note";
     stopPositionsLine.innerText = `Stop positions for this round: [${combinationsGenerator.getLastStopPositions().join(", ")}]`;
-    container.appendChild(stopPositionsLine);
+    card.appendChild(stopPositionsLine);
 
     const verifyButton = document.createElement("button");
+    verifyButton.type = "button";
     verifyButton.innerText = "Verify last spin";
-    verifyButton.className = "btn btn-secondary btn-sm";
-    verifyButton.style.marginTop = "10px";
-    container.appendChild(verifyButton);
+    verifyButton.className = "pokie-examples-inline-button";
+    card.appendChild(verifyButton);
 
-    const resultLine = document.createElement("div");
-    resultLine.style.marginTop = "10px";
-    container.appendChild(resultLine);
+    const resultLine = document.createElement("p");
+    resultLine.className = "pokie-examples-audit-result";
+    card.appendChild(resultLine);
 
     verifyButton.onclick = () => {
         const {verified, replayedStopPositions} = verifyLastSpin();
         resultLine.innerText = verified
             ? `✓ Verified: replaying seed ${seed} for ${combinationsGenerator.callCount} draws reproduces stop positions [${replayedStopPositions.join(", ")}]`
             : `✗ Mismatch: replay produced [${replayedStopPositions.join(", ")}]`;
-        resultLine.style.color = verified ? "#1a7a1a" : "#c02020";
+        resultLine.dataset.state = verified ? "verified" : "mismatch";
     };
+
+    container.appendChild(card);
 };

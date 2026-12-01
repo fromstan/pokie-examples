@@ -1,15 +1,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import * as player from "@fromstan/pokie-core/client/player";
-import {initializeUi} from "../src/ui/ui.ts";
+import {EXAMPLES_UI_STYLE_ID, initializeUi} from "../src/ui/ui.ts";
 import {initializeData} from "../src/data.ts";
 import {createFixtureSession, FIXTURE_SEED} from "./fixtures/p5-polish-19/session.ts";
 
-// Proves this example project actually renders through pokie's own canonical
-// "@fromstan/pokie-core/client/player" package export (see cli/client/player/renderPlayer.ts for the functions
-// under test) -- not a fork of it -- by driving the real, migrated ui.ts/data.ts against a fully controlled fake
-// session+serializer, the same way tests/server/spin/SpinCommandHandler.test.ts's own fakes control
-// pokie's server-side session boundary.
+// Drives the real, migrated ui.ts/data.ts against a fully controlled fake session+serializer,
+// the same way tests/server/spin/SpinCommandHandler.test.ts's own fakes control pokie's
+// server-side session boundary. The player page is the examples' own presentation: it derives
+// round meaning through the public player helpers but deliberately does not mount Studio's
+// inspector card, so these assertions describe the game page a visitor actually sees.
 
 type RoundFixture = {
     reelsSymbols: string[][];
@@ -38,7 +37,13 @@ const lineWinRound: RoundFixture = {
     reelsSymbols: plainGrid,
     totalWin: 40,
     winningLines: {
-        "0": {definition: [0, 1, 0, 0, 0], pattern: [1, 1, 1, 0, 0], symbolId: "Ace", symbolsPositions: [0, 1, 2], winAmount: 40},
+        "0": {
+            definition: [0, 1, 0, 0, 0],
+            pattern: [1, 1, 1, 0, 0],
+            symbolId: "Ace",
+            symbolsPositions: [0, 1, 2],
+            winAmount: 40,
+        },
     },
 };
 
@@ -46,10 +51,24 @@ const lineAndScatterWinRound: RoundFixture = {
     reelsSymbols: plainGrid,
     totalWin: 100,
     winningLines: {
-        "0": {definition: [0, 1, 0, 0, 0], pattern: [1, 1, 1, 0, 0], symbolId: "Ace", symbolsPositions: [0, 1, 2], winAmount: 40},
+        "0": {
+            definition: [0, 1, 0, 0, 0],
+            pattern: [1, 1, 1, 0, 0],
+            symbolId: "Ace",
+            symbolsPositions: [0, 1, 2],
+            winAmount: 40,
+        },
     },
     winningScatters: {
-        Scatter1: {symbolId: "Scatter1", symbolsPositions: [[0, 3], [2, 0], [4, 1]], winAmount: 60},
+        Scatter1: {
+            symbolId: "Scatter1",
+            symbolsPositions: [
+                [0, 3],
+                [2, 0],
+                [4, 1],
+            ],
+            winAmount: 60,
+        },
     },
 };
 
@@ -140,84 +159,58 @@ async function renderExample(initial: RoundFixture, queue: RoundFixture[]) {
     return {div, session};
 }
 
-describe("pokie-examples' ui.ts adoption of @fromstan/pokie-core/client/player", () => {
+describe("pokie-examples' own game presentation", () => {
     afterEach(() => {
         document.body.innerHTML = "";
     });
 
-    it("renders the grid through the shared player's own renderReelsGrid, not a bespoke table", async () => {
+    it("renders the reels inside the examples' own cabinet instead of a Studio player card", async () => {
         const {div} = await renderExample(noWinRound, []);
-        expect(div.querySelector(".player-grid")).not.toBeNull();
-        expect(div.querySelectorAll(".player-cell")).toHaveLength(5 * 4);
-        expect(div.querySelector("#reels")).toBeNull();
+        expect(div.querySelector(".pokie-examples-cabinet")).not.toBeNull();
+        expect(div.querySelector(".pokie-examples-reels-grid")).not.toBeNull();
+        expect(div.querySelectorAll(".pokie-examples-cell")).toHaveLength(5 * 4);
+        expect(div.querySelector(".player-grid")).toBeNull();
+        expect(div.querySelector(".pokie-examples-screen")?.getAttribute("aria-label")).toBe("Game screen");
     });
 
-    it("renders a deterministic round through renderPlayerRound with the same Player DOM as a direct canonical render", async () => {
-        const {div} = await renderExample(lineAndScatterWinRound, []);
+    it("renders totals, selectable bets and modes, paylines and the paytable from the initial response", async () => {
+        const {div} = await renderExample(noWinRound, []);
 
-        const canonical = {
-            credits: document.createElement("div"),
-            totalWin: document.createElement("div"),
-            payoutMultiplier: document.createElement("div"),
-            gridContainer: document.createElement("div"),
-            winsSection: document.createElement("section"),
-            winsList: document.createElement("div"),
-            linesList: document.createElement("div"),
-            features: document.createElement("dl"),
-            betInfo: document.createElement("div"),
-            modeInfo: document.createElement("div"),
-            paytableHead: document.createElement("tr"),
-            paytableBody: document.createElement("tbody"),
-        };
-        const response = {
-            ...lineAndScatterWinRound,
-            credits: 980,
-            paytable: PAYTABLE,
-            linesDefinitions: LINES_DEFINITIONS,
-            availableBets: AVAILABLE_BETS,
-            availableBetModeIds: AVAILABLE_BET_MODE_IDS,
-            bet: 20,
-            betModeId: "base",
-        } as unknown as player.VideoSlotRoundResponse;
-        player.renderPlayerRound(canonical, {
-            credits: 980,
-            totalWin: player.deriveTotalWin(response),
-            payoutMultiplier: player.deriveTotalWin(response)! / 20,
-            formatTotalWin: (value) => value.toFixed(2),
-            formatPayoutMultiplier: (value) => value.toFixed(2),
-            reelsSymbols: response.reelsSymbols,
-            highlights: player.deriveWinHighlights(response),
-            featureCounters: player.deriveFeatureCounters(response),
-            lines: player.deriveLineDefinitions(response.linesDefinitions),
-            paytable: player.derivePaytableView(response.paytable),
-            availableBets: player.deriveAvailableBets(response.availableBets),
-            currentBet: 20,
-            availableModeIds: player.deriveAvailableBetModeIds(response.availableBetModeIds),
-            currentModeId: player.deriveBetModeId(response.betModeId),
-        });
+        expect(div.querySelector("#credits")?.textContent).toBe("980");
+        expect(div.querySelector("#bet")?.textContent).toBe("20");
+        expect(div.querySelector("#win")?.textContent).toBe("0");
+        expect(div.querySelector("#payoutMultiplier")?.hasAttribute("hidden")).toBe(true);
 
-        expect(div.querySelector(".pokie-player-grid-scroll > div")?.innerHTML).toBe(canonical.gridContainer.innerHTML);
-        expect(div.querySelector(".player-round-total:nth-child(1) dd")?.textContent).toBe(canonical.credits.textContent);
-        expect(div.querySelector(".player-round-total:nth-child(2) dd")?.textContent).toBe(canonical.totalWin.textContent);
-        expect(div.querySelector(".player-round-total:nth-child(3) dd")?.textContent).toBe(canonical.payoutMultiplier.textContent);
-        expect(div.querySelector(".player-wins")?.hidden).toBe(canonical.winsSection.hidden);
-        expect(div.querySelector(".player-wins-list")?.innerHTML).toBe(canonical.winsList.innerHTML);
-        expect(div.querySelector(".player-lines-list")?.innerHTML).toBe(canonical.linesList.innerHTML);
-        expect(div.querySelector(".player-features")?.innerHTML).toBe(canonical.features.innerHTML);
-        expect(div.querySelector(".player-bet-info")?.innerHTML).toBe(canonical.betInfo.innerHTML);
-        expect(div.querySelector(".player-mode-info")?.innerHTML).toBe(canonical.modeInfo.innerHTML);
-        expect(div.querySelector(".player-paytable thead tr")?.innerHTML).toBe(canonical.paytableHead.innerHTML);
-        expect(div.querySelector(".player-paytable tbody")?.innerHTML).toBe(canonical.paytableBody.innerHTML);
+        const betOptions = Array.from(div.querySelectorAll<HTMLOptionElement>("#betSelect option")).map(
+            (option) => option.textContent,
+        );
+        expect(betOptions).toEqual(["10", "20", "30"]);
+        const modeOptions = Array.from(div.querySelectorAll<HTMLOptionElement>("#modeSelect option")).map(
+            (option) => option.textContent,
+        );
+        expect(modeOptions).toEqual(["base", "ante"]);
+
+        const lineButtons = Array.from(div.querySelectorAll(".pokie-examples-line-button")).map(
+            (button) => button.textContent,
+        );
+        expect(lineButtons).toEqual(["Line 1", "Line 2"]);
+        expect(div.querySelector(".pokie-examples-paytable")?.textContent).toContain("Ace");
+        expect(div.querySelector("#paytableDetails")?.hasAttribute("hidden")).toBe(false);
     });
 
-    it("renders a winning payline via the shared player's win-highlight list", async () => {
+    it("persistently highlights a winning payline and lists it with its own win amount", async () => {
         const {div} = await renderExample(noWinRound, [lineWinRound]);
         (div.querySelector("#playButton") as HTMLButtonElement).click();
         await flush();
 
-        expect((div.querySelector(".player-wins") as HTMLElement).hidden).toBe(false);
-        const buttons = Array.from(div.querySelectorAll(".player-wins-list .player-highlight-button")) as HTMLButtonElement[];
-        expect(buttons.map((b) => b.textContent)).toEqual(["Line: 1 · Ace ×3, win: 40"]);
+        expect((div.querySelector("#winningLines") as HTMLElement).hidden).toBe(false);
+        const buttons = Array.from(div.querySelectorAll(".pokie-examples-win-button")) as HTMLButtonElement[];
+        expect(buttons.map((button) => button.textContent)).toEqual(["Line: 1 · Ace ×3, win: 40"]);
+        expect(div.querySelector("#win")?.textContent).toBe("40");
+        expect(div.querySelector("#payoutMultiplier")?.textContent).toBe("×2.00");
+        for (const cell of ["[data-cell='0:0']", "[data-cell='1:1']", "[data-cell='0:2']"]) {
+            expect(div.querySelector<HTMLElement>(cell)?.dataset.winning).toBe("true");
+        }
     });
 
     it("renders multiple win kinds (line + scatter) from the same round together", async () => {
@@ -225,41 +218,49 @@ describe("pokie-examples' ui.ts adoption of @fromstan/pokie-core/client/player",
         (div.querySelector("#playButton") as HTMLButtonElement).click();
         await flush();
 
-        const buttons = Array.from(div.querySelectorAll(".player-wins-list .player-highlight-button")) as HTMLButtonElement[];
-        expect(buttons.map((b) => b.textContent)).toEqual(["Line: 1 · Ace ×3, win: 40", "Scatter: Scatter1, win: 60"]);
-        expect(div.querySelector(".player-round-total:nth-child(2) dd")?.textContent).toBe("100.00");
-        expect(div.querySelector(".player-round-total:nth-child(3) dd")?.textContent).toBe("5.00");
+        const buttons = Array.from(div.querySelectorAll(".pokie-examples-win-button")) as HTMLButtonElement[];
+        expect(buttons.map((button) => button.textContent)).toEqual([
+            "Line: 1 · Ace ×3, win: 40",
+            "Scatter: Scatter1, win: 60",
+        ]);
+        expect(div.querySelector("#win")?.textContent).toBe("100");
+        expect(div.querySelector("#payoutMultiplier")?.textContent).toBe("×5.00");
+        expect(div.querySelector<HTMLElement>("[data-cell='3:0']")?.dataset.winning).toBe("true");
     });
 
     it("lets a player pick one of the session's own available bets, and re-spins staked at it", async () => {
         const {div, session} = await renderExample(noWinRound, [noWinRound]);
-        const options = Array.from(div.querySelectorAll(".player-bet-info .player-bet-option")) as HTMLButtonElement[];
-        expect(options.map((b) => b.textContent)).toEqual(["10", "20", "30"]);
+        const select = div.querySelector<HTMLSelectElement>("#betSelect")!;
+        expect(select.value).toBe("20");
 
-        options.find((b) => b.textContent === "10")!.click();
+        select.value = "10";
+        select.dispatchEvent(new Event("change"));
         await flush();
 
         expect(session.bet).toBe(10);
-        expect(div.querySelector(".player-bet-info .player-bet-current")?.textContent).toBe("Total bet: 10");
+        expect(div.querySelector("#bet")?.textContent).toBe("10");
+        expect(div.querySelector<HTMLSelectElement>("#betSelect")?.value).toBe("10");
     });
 
-    it("lets a player pick one of the session's own available bet modes, and re-spins with it", async () => {
+    it("lets a player pick one of the session's own available bet modes", async () => {
         const {div, session} = await renderExample(noWinRound, [noWinRound]);
-        const options = Array.from(div.querySelectorAll(".player-mode-info .player-mode-option")) as HTMLButtonElement[];
-        expect(options.map((b) => b.textContent)).toEqual(["base", "ante"]);
+        const select = div.querySelector<HTMLSelectElement>("#modeSelect")!;
+        expect(select.value).toBe("base");
 
-        options.find((b) => b.textContent === "ante")!.click();
+        select.value = "ante";
+        select.dispatchEvent(new Event("change"));
         await flush();
 
         expect(session.betModeId).toBe("ante");
-        expect(div.querySelector(".player-mode-info .player-mode-current")?.textContent).toBe("Mode: ante");
+        expect(div.querySelector<HTMLSelectElement>("#modeSelect")?.value).toBe("ante");
     });
 
-    it("keeps the reels grid's own narrow-viewport styling", async () => {
+    it("keeps the game layout readable on a narrow viewport", async () => {
         const {div} = await renderExample(noWinRound, []);
-        const style = div.ownerDocument.getElementById(player.PLAYER_PRESENTATION_STYLE_ID) as HTMLStyleElement;
-        expect(style.textContent).toMatch(/@media \(max-width: 480px\)/);
-        expect(style.textContent).toMatch(/\.player-cell\s*{\s*font-size: \.75rem;/);
+        const style = div.ownerDocument.getElementById(EXAMPLES_UI_STYLE_ID) as HTMLStyleElement;
+        expect(style.textContent).toMatch(/@media \(max-width: 520px\)/);
+        expect(style.textContent).toMatch(/\.pokie-examples-cell\s*{\s*height: 42px;/);
+        expect(style.textContent).toMatch(/\.pokie-examples-play, \.pokie-examples-win\s*{\s*flex: 1 1 0;/);
     });
 
     it("shows a retryable error when a round fails, and retrying re-spins successfully", async () => {
@@ -277,7 +278,7 @@ describe("pokie-examples' ui.ts adoption of @fromstan/pokie-core/client/player",
         await flush();
 
         expect(errorSection.hidden).toBe(true);
-        expect(div.querySelector(".player-round-total:nth-child(2) dd")?.textContent).toBe("40.00");
+        expect(div.querySelector("#win")?.textContent).toBe("40");
     });
 
     it("falls back to the last-known-good initial round when reconnecting after a failure", async () => {
@@ -290,7 +291,7 @@ describe("pokie-examples' ui.ts adoption of @fromstan/pokie-core/client/player",
         await flush();
 
         expect((div.querySelector("#roundError") as HTMLElement).hidden).toBe(true);
-        expect(div.querySelector(".player-round-total:nth-child(2) dd")?.textContent).toBe("0.00");
+        expect(div.querySelector("#win")?.textContent).toBe("0");
     });
 });
 
@@ -360,28 +361,34 @@ describe("P5-POLISH-19: examples surface renders the identical fixture round cap
         await flush();
 
         // Orientation: 3 reels x 3 rows, exactly the symbols every other surface captured for this round.
-        expect(div.querySelectorAll(".player-cell")).toHaveLength(3 * 3);
-        expect(Array.from(div.querySelectorAll(".player-cell")).map((cell) => cell.textContent)).toEqual([
-            "A", "C", "A",
-            "A", "A", "C",
-            "A", "A", "A",
+        expect(div.querySelectorAll(".pokie-examples-cell")).toHaveLength(3 * 3);
+        expect(Array.from(div.querySelectorAll(".pokie-examples-cell")).map((cell) => cell.textContent)).toEqual([
+            "A",
+            "C",
+            "A",
+            "A",
+            "A",
+            "C",
+            "A",
+            "A",
+            "A",
         ]);
 
         // Payline/winning positions: the real line win on line "1" (top row), symbol A, amount 5 --
         // identical lineId/winAmount to the CLI replay/Studio Play/Studio Replay captures cross-checked
         // above.
-        const buttons = Array.from(div.querySelectorAll(".player-wins-list .player-highlight-button")) as HTMLButtonElement[];
-        expect(buttons.map((b) => b.textContent)).toEqual(["Line: 2 · A ×3, win: 5"]);
-        expect((div.querySelector('[data-cell="0:0"]') as HTMLElement).style.backgroundColor).not.toBe("");
-        expect((div.querySelector('[data-cell="0:1"]') as HTMLElement).style.backgroundColor).not.toBe("");
-        expect((div.querySelector('[data-cell="0:2"]') as HTMLElement).style.backgroundColor).not.toBe("");
-        expect(div.querySelector(".player-round-total:nth-child(2) dd")?.textContent).toBe("5.00");
+        const buttons = Array.from(div.querySelectorAll(".pokie-examples-win-button")) as HTMLButtonElement[];
+        expect(buttons.map((button) => button.textContent)).toEqual(["Line: 2 · A ×3, win: 5"]);
+        for (const cell of ["[data-cell='0:0']", "[data-cell='0:1']", "[data-cell='0:2']"]) {
+            expect(div.querySelector<HTMLElement>(cell)?.dataset.winning).toBe("true");
+        }
+        expect(div.querySelector("#win")?.textContent).toBe("5");
+        expect(div.querySelector("#payoutMultiplier")?.textContent).toBe("×5.00");
 
         // Paytable: the real fixture-slot paytable (A pays 5 for 3-of-a-kind at bet 1), read straight
         // from the captured session response, not retyped.
-        expect(div.querySelector(".player-paytable tbody")?.textContent).toContain("A");
-        expect(div.querySelector(".player-paytable tbody")?.textContent).toContain("5");
-        expect(div.querySelector(".player-round-total:nth-child(1) dd")?.textContent).toBe("1004");
-        expect(div.querySelector(".player-round-total:nth-child(3) dd")?.textContent).toBe("5.00");
+        expect(div.querySelector(".pokie-examples-paytable tbody")?.textContent).toContain("A");
+        expect(div.querySelector(".pokie-examples-paytable tbody")?.textContent).toContain("5");
+        expect(div.querySelector("#credits")?.textContent).toBe("1,004");
     });
 });

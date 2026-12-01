@@ -26,8 +26,8 @@ it("reaches the shared featured round through the public Free games scenario", a
         expect(fixtureSessionSerializer.getRoundData(session)).toEqual(expected);
         expect(session.getWonFreeGamesNumber()).toBeGreaterThan(0);
         expect(root.querySelector("#roundError")?.hasAttribute("hidden")).toBe(true);
-        expect(root.querySelector("[data-pokie-player='canonical-v1']")).not.toBeNull();
-        expect(root.querySelectorAll(".player-cell")).toHaveLength(expected.reelsSymbols.flat().length);
+        expect(root.querySelector(".pokie-examples-reels-grid")).not.toBeNull();
+        expect(root.querySelectorAll(".pokie-examples-cell")).toHaveLength(expected.reelsSymbols.flat().length);
     } finally {
         root.remove();
     }

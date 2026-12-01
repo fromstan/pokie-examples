@@ -27,28 +27,25 @@ export const customGameSession = session;
 export const customGameSessionSerializer = new VideoSlotSessionSerializer();
 export const customScenarios = [];
 
-const buildMiniGridTable = (grid: string[][], highlightedPositions: number[][]): HTMLTableElement => {
+const buildMiniGrid = (grid: string[][], highlightedPositions: number[][]): HTMLElement => {
     const highlighted = new Set(highlightedPositions.map(([reelId, rowId]) => `${reelId}:${rowId}`));
-    const table = document.createElement("table");
-    table.style.width = "100%";
-    table.style.tableLayout = "fixed";
-    const row = document.createElement("tr");
+    const wrapper = document.createElement("div");
+    wrapper.className = "pokie-examples-mini-grid";
     grid.forEach((reelSymbols, reelId) => {
-        const cell = document.createElement("td");
-        cell.style.verticalAlign = "top";
+        const column = document.createElement("div");
+        column.className = "pokie-examples-mini-reel";
         reelSymbols.forEach((symbol, rowId) => {
-            const symbolCell = document.createElement("div");
-            symbolCell.className = "reels-item";
-            symbolCell.innerText = symbol;
+            const cell = document.createElement("div");
+            cell.className = "pokie-examples-mini-cell";
+            cell.textContent = symbol;
             if (highlighted.has(`${reelId}:${rowId}`)) {
-                symbolCell.style.backgroundColor = "#4dc9ff";
+                cell.dataset.winning = "true";
             }
-            cell.appendChild(symbolCell);
+            column.appendChild(cell);
         });
-        row.appendChild(cell);
+        wrapper.appendChild(column);
     });
-    table.appendChild(row);
-    return table;
+    return wrapper;
 };
 
 /*
@@ -71,21 +68,20 @@ export const afterRoundPlayed = (_session: AnyVideoSlotSession) => {
         return;
     }
 
-    const heading = document.createElement("h4");
-    heading.innerText = "Cascade steps";
-    container.appendChild(heading);
+    const card = document.createElement("section");
+    card.className = "pokie-examples-custom-card";
 
-    const accordionId = "cascadeStepsAccordion";
-    const accordion = document.createElement("div");
-    accordion.className = "accordion";
-    accordion.id = accordionId;
+    const heading = document.createElement("h2");
+    heading.className = "pokie-examples-custom-title";
+    heading.innerText = "Cascade steps";
+    card.appendChild(heading);
 
     steps.forEach((step, index) => {
         const stepMultiplier = index + 1;
         const stepWin = step.getWinEvaluationResult().getTotalWin();
         const headerText =
-            `Step ${index + 1}: ${step.getRemovedPositions().length} symbols removed, ` +
-            `win ${stepWin} x${stepMultiplier} = ${stepWin * stepMultiplier}`;
+            `Step ${index + 1} · ${step.getRemovedPositions().length} symbols removed · ` +
+            `${stepWin} ×${stepMultiplier} = ${stepWin * stepMultiplier}`;
 
         // The grid this step actually produced (after its removal+refill) is the next step's
         // starting screen, or the final settled screen if this was the last step - and whatever
@@ -99,41 +95,20 @@ export const afterRoundPlayed = (_session: AnyVideoSlotSession) => {
                   .flatMap((component) => component.getWinningCluster().getSymbolsPositions())
             : [];
 
-        const itemId = `cascadeStep${index}`;
-        const headerId = `heading-${itemId}`;
-        const collapseId = `collapse-${itemId}`;
+        const details = document.createElement("details");
+        details.className = "pokie-examples-step";
 
-        const item = document.createElement("div");
-        item.className = "accordion-item";
-
-        const h2 = document.createElement("h2");
-        h2.className = "accordion-header";
-        h2.id = headerId;
-        const button = document.createElement("button");
-        button.className = "accordion-button collapsed";
-        button.type = "button";
-        button.setAttribute("data-bs-toggle", "collapse");
-        button.setAttribute("data-bs-target", `#${collapseId}`);
-        button.setAttribute("aria-expanded", "false");
-        button.setAttribute("aria-controls", collapseId);
-        button.innerText = headerText;
-        h2.appendChild(button);
-        item.appendChild(h2);
-
-        const collapseDiv = document.createElement("div");
-        collapseDiv.id = collapseId;
-        collapseDiv.className = "accordion-collapse collapse";
-        collapseDiv.setAttribute("aria-labelledby", headerId);
-        collapseDiv.setAttribute("data-bs-parent", `#${accordionId}`);
+        const summary = document.createElement("summary");
+        summary.innerText = headerText;
+        details.appendChild(summary);
 
         const body = document.createElement("div");
-        body.className = "accordion-body";
-        body.appendChild(buildMiniGridTable(screenAfterStep, newWinningPositions));
-        collapseDiv.appendChild(body);
+        body.className = "pokie-examples-step-body";
+        body.appendChild(buildMiniGrid(screenAfterStep, newWinningPositions));
+        details.appendChild(body);
 
-        item.appendChild(collapseDiv);
-        accordion.appendChild(item);
+        card.appendChild(details);
     });
 
-    container.appendChild(accordion);
+    container.appendChild(card);
 };
