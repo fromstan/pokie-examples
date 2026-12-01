@@ -20,6 +20,11 @@
         "vite": "^4.3.9"
     },
     "dependencies": {
-        "@fromstan/pokie-core": "2.0.2"
-    }
+        "@fromstan/pokie-core": "2.0.3"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/fromstan/pokie-examples.git"
+    },
+    "homepage": "https://fromstan.github.io/pokie-examples/"
 }
