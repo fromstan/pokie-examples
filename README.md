@@ -11,7 +11,7 @@ ISC-licensed JavaScript/TypeScript framework for slot math, simulation and ready
 `@fromstan/pokie-core` and the public `@fromstan/pokie-core/client/player` presentation entrypoint.
 The dependency is the published `2.0.1` release.
 
-The live GitHub Pages site is built from `main` and now serves the POKIE 2.0 examples, including the
+The live GitHub Pages site is built from `master` and now serves the POKIE 2.0 examples, including the
 `fixture-slot` page.
 
 ## Examples
@@ -78,7 +78,7 @@ open a project there, then use its Play, Simulation, Replay, Build, Outcome, and
 npm run build
 ```
 
-Builds every example page into `dist/`. Pushes to `main` automatically build and publish `dist/` to
+Builds every example page into `dist/`. Pushes to `master` automatically build and publish `dist/` to
 GitHub Pages via `.github/workflows/deploy-pages.yml`. `npm run pages` (publishing `dist/` to the
 `gh-pages` branch by hand) still works too, but isn't needed for the live demo anymore.
 
