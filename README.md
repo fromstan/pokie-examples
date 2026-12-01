@@ -1,18 +1,19 @@
-# POKIE examples
+# POKIE Examples
 
-Video slot game mechanics implemented with [POKIE](https://github.com/sta-ger/pokie), an
-ISC-licensed JavaScript/TypeScript framework for slot math, simulation and ready-to-run game packages.
+[![Live demo](https://img.shields.io/website?url=https%3A%2F%2Fsta-ger.github.io%2Fpokie-examples%2F&label=live%20demo)](https://sta-ger.github.io/pokie-examples/)
 
-**Live demo:** https://sta-ger.github.io/pokie-examples/
+Complete video-slot games built with POKIE, covering lines, ways, clusters, free games, respins,
+growing grids, value pays, mixed evaluators and verifiable spins.
 
-## POKIE 2.0 development branch
+Part of POKIE: [meta](https://github.com/sta-ger/pokie) ·
+[core](https://github.com/sta-ger/pokie-core) · [CLI](https://github.com/sta-ger/pokie-cli) ·
+[Studio](https://github.com/sta-ger/pokie-studio) · **examples**
 
-`develop` tracks POKIE 2.0. It imports the scoped package name
-`@fromstan/pokie-core` and the public `@fromstan/pokie-core/client/player` presentation entrypoint.
-The dependency is the published `2.0.1` release.
+## Live demo
 
-The live GitHub Pages site is built from `master` and now serves the POKIE 2.0 examples, including the
-`fixture-slot` page.
+https://sta-ger.github.io/pokie-examples/
+
+The site is built from `master` and includes the Fixture Slot page.
 
 ## Examples
 
@@ -46,7 +47,7 @@ The live GitHub Pages site is built from `master` and now serves the POKIE 2.0 e
 - **Fixture Slot — deterministic Player round** [[Demo](https://sta-ger.github.io/pokie-examples/fixture-slot.html)]
   [[Code](src/games/fixture-slot)] — a seeded free-games fixture whose Play control renders through
   POKIE's public `@fromstan/pokie-core/client/player` surface. It is the shared parity fixture for
-  generated-package, Studio Play, and Replay round presentation.
+  generated-package, Studio Play and Replay round presentation.
 
 ## Running locally
 
@@ -59,7 +60,10 @@ npm start
 equivalent shortcut. Pass `--host` (or set it permanently in `vite.config.js`, already done here) to
 reach it from another device on the network.
 
-## POKIE Studio and the dev client
+The examples depend on the current published `@fromstan/pokie-core` package from npm. No sibling
+POKIE checkout is required.
+
+## Studio and the dev client
 
 The repository root is also a runnable POKIE game package. Its entry is the deterministic Fixture
 Slot, so the normal POKIE tools can load it without a separate build step:
@@ -70,9 +74,9 @@ npx --package @fromstan/pokie-cli pokie dev .
 
 This opens the standalone dev client for the Fixture Slot. To start POKIE Studio's first-time
 project workflow, run `npx --package @fromstan/pokie-cli pokie` with no project argument; create or
-open a project there, then use its Play, Simulation, Replay, Build, Outcome, and Stake tabs.
+open a project there, then use its Play, Simulation, Replay, Build, Outcome and Stake tabs.
 
-## Building
+## Building and deployment
 
 ```bash
 npm run build
@@ -80,13 +84,26 @@ npm run build
 
 Builds every example page into `dist/`. Pushes to `master` automatically build and publish `dist/` to
 GitHub Pages via `.github/workflows/deploy-pages.yml`. `npm run pages` (publishing `dist/` to the
-`gh-pages` branch by hand) still works too, but isn't needed for the live demo anymore.
+`gh-pages` branch by hand) still works too, but is not needed for the live demo.
 
 ## Project structure
 
 Each example lives in `src/games/<name>/` (its own `VideoSlotConfig`/session/win-calculator setup)
 plus a matching `<name>.html` entry point and `src/<name>.ts` bootstrap. `src/ui/` (`ui.ts`,
 `utils.ts`) and `src/data.ts` are shared across every example — the generic reels/counters/winning-
-lines rendering and the Play/Simulation plumbing. `src/ui/ui.ts` now consumes the same
+lines rendering and the Play/Simulation plumbing. `src/ui/ui.ts` consumes the same
 `@fromstan/pokie-core/client/player` renderer that Studio and the standalone dev client use, so an
 individual game only needs to describe its own config and win logic, not reimplement the UI.
+
+## Development
+
+The examples are part of the core repository's `pokie-examples` Jest project. From a
+`pokie-core` checkout with this repository as a sibling:
+
+```bash
+npx jest --selectProjects pokie-examples --runInBand
+```
+
+## License
+
+ISC — see the [POKIE license](https://github.com/sta-ger/pokie/blob/master/LICENSE).
