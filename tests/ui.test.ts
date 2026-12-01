@@ -86,6 +86,8 @@ class FakeSession {
     public betModeId = "base";
     public credits = 980;
     public shouldFail = false;
+    public availableBets = AVAILABLE_BETS;
+    public availableBetModeIds = AVAILABLE_BET_MODE_IDS;
     private queue: RoundFixture[];
     private current: RoundFixture;
 
@@ -107,7 +109,7 @@ class FakeSession {
     }
 
     getAvailableBetModeIds(): string[] {
-        return AVAILABLE_BET_MODE_IDS;
+        return this.availableBetModeIds;
     }
 
     play(): void {
@@ -131,8 +133,8 @@ class FakeSerializer {
             credits: session.credits,
             paytable: PAYTABLE,
             linesDefinitions: LINES_DEFINITIONS,
-            availableBets: AVAILABLE_BETS,
-            availableBetModeIds: AVAILABLE_BET_MODE_IDS,
+            availableBets: session.availableBets,
+            availableBetModeIds: session.availableBetModeIds,
         };
     }
 
@@ -179,16 +181,19 @@ describe("pokie-examples' own game presentation", () => {
         expect(div.querySelector("#credits")?.textContent).toBe("980");
         expect(div.querySelector("#bet")?.textContent).toBe("20");
         expect(div.querySelector("#win")?.textContent).toBe("0");
-        expect(div.querySelector("#payoutMultiplier")?.hasAttribute("hidden")).toBe(true);
+        expect(div.querySelector("#payoutMultiplier")?.hasAttribute("hidden")).toBe(false);
+        expect(div.querySelector("#payoutMultiplier")?.textContent).toBe("×0.00");
 
-        const betOptions = Array.from(div.querySelectorAll<HTMLOptionElement>("#betSelect option")).map(
+        const betOptions = Array.from(div.querySelectorAll("#betControls .pokie-examples-option-button")).map(
             (option) => option.textContent,
         );
         expect(betOptions).toEqual(["10", "20", "30"]);
-        const modeOptions = Array.from(div.querySelectorAll<HTMLOptionElement>("#modeSelect option")).map(
+        expect(div.querySelector("#betControls .is-selected")?.textContent).toBe("20");
+        const modeOptions = Array.from(div.querySelectorAll("#modeControls .pokie-examples-option-button")).map(
             (option) => option.textContent,
         );
         expect(modeOptions).toEqual(["base", "ante"]);
+        expect(div.querySelector("#modeControls .is-selected")?.textContent).toBe("base");
 
         const lineButtons = Array.from(div.querySelectorAll(".pokie-examples-line-button")).map(
             (button) => button.textContent,
@@ -230,29 +235,53 @@ describe("pokie-examples' own game presentation", () => {
 
     it("lets a player pick one of the session's own available bets, and re-spins staked at it", async () => {
         const {div, session} = await renderExample(noWinRound, [noWinRound]);
-        const select = div.querySelector<HTMLSelectElement>("#betSelect")!;
-        expect(select.value).toBe("20");
+        const selected = div.querySelector("#betControls .is-selected") as HTMLButtonElement;
+        expect(selected.textContent).toBe("20");
 
-        select.value = "10";
-        select.dispatchEvent(new Event("change"));
+        const ten = Array.from(
+            div.querySelectorAll<HTMLButtonElement>("#betControls .pokie-examples-option-button"),
+        ).find((button) => button.textContent === "10")!;
+        ten.click();
         await flush();
 
         expect(session.bet).toBe(10);
         expect(div.querySelector("#bet")?.textContent).toBe("10");
-        expect(div.querySelector<HTMLSelectElement>("#betSelect")?.value).toBe("10");
+        expect(div.querySelector("#betControls .is-selected")?.textContent).toBe("10");
     });
 
     it("lets a player pick one of the session's own available bet modes", async () => {
         const {div, session} = await renderExample(noWinRound, [noWinRound]);
-        const select = div.querySelector<HTMLSelectElement>("#modeSelect")!;
-        expect(select.value).toBe("base");
+        const selected = div.querySelector("#modeControls .is-selected") as HTMLButtonElement;
+        expect(selected.textContent).toBe("base");
 
-        select.value = "ante";
-        select.dispatchEvent(new Event("change"));
+        const ante = Array.from(
+            div.querySelectorAll<HTMLButtonElement>("#modeControls .pokie-examples-option-button"),
+        ).find((button) => button.textContent === "ante")!;
+        ante.click();
         await flush();
 
         expect(session.betModeId).toBe("ante");
-        expect(div.querySelector<HTMLSelectElement>("#modeSelect")?.value).toBe("ante");
+        expect(div.querySelector("#modeControls .is-selected")?.textContent).toBe("ante");
+    });
+
+    it("keeps the bet row visible even when the session exposes a single bet", async () => {
+        const session = new FakeSession(noWinRound, []);
+        session.availableBets = [20];
+        session.availableBetModeIds = [];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        initializeData(session as any, new FakeSerializer() as any);
+        const div = document.createElement("div");
+        document.body.appendChild(div);
+        await initializeUi(div);
+        await flush();
+
+        expect(div.querySelector("#betControls")?.hasAttribute("hidden")).toBe(false);
+        const bets = Array.from(div.querySelectorAll("#betControls .pokie-examples-option-button")).map(
+            (button) => button.textContent,
+        );
+        expect(bets).toEqual(["20"]);
+        expect(div.querySelector("#betControls .is-selected")?.textContent).toBe("20");
+        expect(div.querySelector("#modeControls")?.hasAttribute("hidden")).toBe(true);
     });
 
     it("keeps the game layout readable on a narrow viewport", async () => {

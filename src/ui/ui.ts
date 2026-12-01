@@ -36,10 +36,7 @@ const EXAMPLES_UI_CSS = `
 .pokie-examples-page {
     margin: 0;
     min-height: 100vh;
-    background:
-        radial-gradient(circle at 8% -12%, rgba(34, 117, 139, .14), transparent 34rem),
-        radial-gradient(circle at 98% 8%, rgba(201, 154, 73, .12), transparent 28rem),
-        #f3f1eb;
+    background: #f4f3ef;
     color: #1c2528;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -91,7 +88,6 @@ const EXAMPLES_UI_CSS = `
     font-size: .8rem;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 1px 2px rgba(23, 34, 38, .05);
 }
 .pokie-examples-back:hover { border-color: #b9c9cf; background: #fff; text-decoration: none; }
 .pokie-examples-cabinet {
@@ -99,24 +95,15 @@ const EXAMPLES_UI_CSS = `
     border: 1px solid #e1dbcf;
     border-radius: 24px;
     background: #fffdf8;
-    box-shadow: 0 28px 60px -42px rgba(23, 34, 38, .55), 0 2px 5px rgba(23, 34, 38, .05);
+    box-shadow: 0 1px 3px rgba(23, 34, 38, .05);
 }
 .pokie-examples-screen {
     position: relative;
     padding: 16px;
     overflow: hidden;
+    border: 1px solid #254a54;
     border-radius: 18px;
-    background: radial-gradient(circle at 50% -15%, #204a56 0%, #14333c 45%, #0d232a 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -24px 60px rgba(0, 0, 0, .22);
-}
-.pokie-examples-screen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
-    pointer-events: none;
+    background: #14323b;
 }
 .pokie-examples-reels { position: relative; z-index: 1; }
 .pokie-examples-reels-grid { display: flex; align-items: stretch; gap: 6px; }
@@ -128,25 +115,26 @@ const EXAMPLES_UI_CSS = `
     height: clamp(42px, 7.4vw, 64px);
     padding: 2px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .7);
+    border: 1px solid #dcd6ca;
     border-radius: 10px;
-    background: var(--cell-bg, linear-gradient(180deg, #fffdf7 0%, #eee9dd 100%));
+    background: var(--cell-bg, #f6f2e8);
     color: #2b3235;
     font-size: clamp(.62rem, 1.45vw, .92rem);
     font-weight: 800;
     line-height: 1;
     letter-spacing: .01em;
     text-align: center;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, .24), inset 0 -2px 0 rgba(28, 37, 40, .08), inset 0 1px 0 #fff;
-    transition: background-color .12s ease, box-shadow .12s ease, transform .12s ease;
+    transition: background-color .12s ease;
 }
 .pokie-examples-cell[data-symbol="Wild"] {
-    background: var(--cell-bg, linear-gradient(180deg, #fff9dd 0%, #f2d889 100%));
+    background: var(--cell-bg, #f1dda2);
     color: #6d4a00;
+    border-color: #dec98e;
 }
 .pokie-examples-cell[data-symbol^="Scatter"] {
-    background: var(--cell-bg, linear-gradient(180deg, #ffeae2 0%, #f6bfa4 100%));
+    background: var(--cell-bg, #efc9b7);
     color: #7a2d12;
+    border-color: #dcb3a2;
 }
 .pokie-examples-cell[data-symbol="Ace"] { color: #7d2d36; }
 .pokie-examples-cell[data-symbol="King"] { color: #4c3b7a; }
@@ -158,17 +146,17 @@ const EXAMPLES_UI_CSS = `
 .pokie-examples-cell[data-symbol="Purple"] { color: #6b3fa0; }
 .pokie-examples-cell[data-symbol="Yellow"] { color: #9a6a08; }
 .pokie-examples-cell[data-winning="true"] {
-    border-color: rgba(255, 255, 255, .9);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, .38), 0 4px 10px rgba(0, 0, 0, .28);
+    border-color: #fff;
+    box-shadow: inset 0 0 0 2px #fff;
     font-weight: 900;
 }
 .pokie-examples-hud { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .pokie-examples-stat {
     min-width: 0;
     padding: 8px 10px;
-    border: 1px solid rgba(255, 255, 255, .08);
+    border: 1px solid #2a4d57;
     border-radius: 12px;
-    background: rgba(255, 255, 255, .055);
+    background: #1b3b44;
 }
 .pokie-examples-stat-label { display: block; color: #9db6bf; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .pokie-examples-stat strong {
@@ -182,7 +170,7 @@ const EXAMPLES_UI_CSS = `
     white-space: nowrap;
 }
 .pokie-examples-stat-win strong { color: #f2c86b; }
-.pokie-examples-stat-win.has-win { border-color: rgba(217, 164, 65, .35); background: rgba(217, 164, 65, .12); }
+.pokie-examples-stat-win.has-win { border-color: #7c6734; background: #2a3a32; }
 .pokie-examples-multiplier { display: block; margin-top: 1px; color: #e7c880; font-size: .66rem; font-weight: 700; }
 .pokie-examples-features { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pokie-examples-chip {
@@ -190,9 +178,9 @@ const EXAMPLES_UI_CSS = `
     align-items: baseline;
     gap: .3rem;
     padding: .32rem .55rem;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid #2a4d57;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .07);
+    background: #1b3b44;
     color: #c6d9df;
     font-size: .7rem;
     font-weight: 600;
@@ -210,10 +198,10 @@ const EXAMPLES_UI_CSS = `
     font-size: .95rem;
     line-height: 1;
     cursor: pointer;
-    transition: background .12s ease, box-shadow .12s ease, transform .12s ease;
+    transition: background .12s ease, transform .12s ease;
 }
 .pokie-examples-ui-button:active:not(:disabled) { transform: translateY(1px); }
-.pokie-examples-ui-button:focus-visible, .pokie-examples-scenarios-item:focus-visible, .pokie-examples-win-button:focus-visible, .pokie-examples-line-button:focus-visible, .pokie-examples-select:focus-visible {
+.pokie-examples-ui-button:focus-visible, .pokie-examples-scenarios-item:focus-visible, .pokie-examples-win-button:focus-visible, .pokie-examples-line-button:focus-visible, .pokie-examples-option-button:focus-visible {
     outline: 3px solid rgba(38, 131, 160, .3);
     outline-offset: 2px;
 }
@@ -221,21 +209,19 @@ const EXAMPLES_UI_CSS = `
 .pokie-examples-play {
     flex: 1 1 8rem;
     color: #fff;
-    background: linear-gradient(180deg, #2f8aa7 0%, #1b657f 100%);
-    box-shadow: 0 8px 18px -8px rgba(27, 101, 127, .75), inset 0 1px 0 rgba(255, 255, 255, .25);
+    background: #1f7a8c;
 }
-.pokie-examples-play:hover:not(:disabled) { background: linear-gradient(180deg, #3698b8 0%, #1e708d 100%); }
+.pokie-examples-play:hover:not(:disabled) { background: #196b7c; }
 .pokie-examples-win {
     flex: 0 1 6rem;
-    border-color: #e2c985;
-    color: #815c12;
-    background: linear-gradient(180deg, #fff8e4 0%, #f3dfad 100%);
-    box-shadow: inset 0 1px 0 #fff;
+    border-color: #e0c98f;
+    color: #7a5710;
+    background: #f6e7bd;
 }
-.pokie-examples-win:hover:not(:disabled) { background: linear-gradient(180deg, #fffdf4 0%, #f7e7c0 100%); }
+.pokie-examples-win:hover:not(:disabled) { background: #f9efd2; }
 .pokie-examples-scenarios { position: relative; margin-left: auto; }
-.pokie-examples-scenarios-toggle { color: #4c5a5f; background: #f4f1e9; border-color: #ddd6c8; box-shadow: inset 0 1px 0 #fff; }
-.pokie-examples-scenarios-toggle:hover:not(:disabled) { background: #fbf9f3; }
+.pokie-examples-scenarios-toggle { color: #4c5a5f; background: #f3f1ea; border-color: #ddd6c8; }
+.pokie-examples-scenarios-toggle:hover:not(:disabled) { background: #eae7de; }
 .pokie-examples-scenarios-menu {
     position: absolute;
     z-index: 20;
@@ -250,7 +236,7 @@ const EXAMPLES_UI_CSS = `
     border: 1px solid #ddd6c8;
     border-radius: 14px;
     background: #fffdf8;
-    box-shadow: 0 22px 45px -20px rgba(23, 34, 38, .45);
+    box-shadow: 0 8px 24px rgba(23, 34, 38, .14);
 }
 .pokie-examples-scenarios-item {
     display: block;
@@ -265,21 +251,35 @@ const EXAMPLES_UI_CSS = `
     cursor: pointer;
 }
 .pokie-examples-scenarios-item:hover { background: #eef5f6; color: #15566b; }
-.pokie-examples-options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; padding: 0 2px; }
-.pokie-examples-option { display: flex; flex-direction: column; gap: .25rem; min-width: 9rem; }
-.pokie-examples-option-label { color: #7b8790; font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.pokie-examples-select {
-    min-height: 40px;
-    padding: .45rem .7rem;
-    border: 1px solid #d8d2c6;
-    border-radius: 10px;
-    background: #fffdf8;
-    color: #243034;
-    font-weight: 700;
+.pokie-examples-options { display: flex; flex-direction: column; gap: 8px; padding: 0 2px; }
+.pokie-examples-option-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pokie-examples-option-label {
+    min-width: 3.1rem;
+    color: #7b8790;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
 }
+.pokie-examples-option-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.pokie-examples-option-button {
+    min-height: 34px;
+    padding: .3rem .7rem;
+    border: 1px solid #d8d2c6;
+    border-radius: 999px;
+    background: #fbfaf6;
+    color: #415055;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.pokie-examples-option-button:hover:not(:disabled) { border-color: #a9bcc2; background: #fff; }
+.pokie-examples-option-button.is-selected { border-color: #1f7a8c; background: #1f7a8c; color: #fff; }
+.pokie-examples-option-button:disabled { cursor: default; opacity: 1; }
 .pokie-examples-panel { border: 1px solid #e1dbcf; border-radius: 16px; background: #fffdf8; }
-.pokie-examples-wins { margin-top: 14px; padding: 14px 16px; border-color: #d4e6dc; background: #f6fbf8; }
-.pokie-examples-wins h2 { margin: 0 0 .65rem; color: #3d7057; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+.pokie-examples-wins { margin-top: 14px; padding: 14px 16px; border-color: #d4e6dc; background: #f4faf7; }
+.pokie-examples-wins h2 { margin: 0 0 .35rem; color: #3d7057; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+.pokie-examples-wins-help { margin: 0 0 .7rem; color: #688076; font-size: .78rem; }
 .pokie-examples-win-list { display: flex; flex-wrap: wrap; gap: 7px; }
 .pokie-examples-win-button {
     padding: .4rem .72rem;
@@ -298,7 +298,7 @@ const EXAMPLES_UI_CSS = `
 .pokie-examples-custom-title { margin: 0 0 .55rem; color: #334449; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 .pokie-examples-custom-note { margin: .35rem 0 0; color: #536268; font-size: .84rem; }
 .pokie-examples-meter { height: 8px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: #e9e4d9; }
-.pokie-examples-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2f8aa7, #56b7a2); }
+.pokie-examples-meter > span { display: block; height: 100%; border-radius: inherit; background: #2f8aa7; }
 .pokie-examples-step { overflow: hidden; border: 1px solid #e6e0d5; border-radius: 12px; background: #fffdf8; }
 .pokie-examples-step + .pokie-examples-step { margin-top: 7px; }
 .pokie-examples-step summary {
@@ -678,38 +678,47 @@ function renderFeatures(container: HTMLElement, counters: FeatureCounter[]): voi
     });
 }
 
+function renderOptionChips<T>(
+    container: HTMLElement,
+    labelText: string,
+    values: T[],
+    current: T | undefined,
+    format: (value: T) => string,
+    onSelect: (value: T) => void,
+): void {
+    clearChildren(container);
+    container.hidden = values.length === 0;
+    if (values.length === 0) {
+        return;
+    }
+    const row = document.createElement("div");
+    row.className = "pokie-examples-option-row";
+    const label = document.createElement("span");
+    label.className = "pokie-examples-option-label";
+    label.textContent = labelText;
+    const buttons = document.createElement("div");
+    buttons.className = "pokie-examples-option-buttons";
+    values.forEach((value) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pokie-examples-option-button" + (value === current ? " is-selected" : "");
+        button.textContent = format(value);
+        button.disabled = value === current;
+        button.setAttribute("aria-pressed", String(value === current));
+        button.addEventListener("click", () => onSelect(value));
+        buttons.appendChild(button);
+    });
+    row.append(label, buttons);
+    container.appendChild(row);
+}
+
 function renderBetControls(
     container: HTMLElement,
     availableBets: number[],
     currentBet: number | undefined,
     onSelect: (bet: number) => void,
 ): void {
-    clearChildren(container);
-    container.hidden = availableBets.length <= 1;
-    if (availableBets.length <= 1) {
-        return;
-    }
-    const label = document.createElement("label");
-    label.className = "pokie-examples-option-label";
-    label.htmlFor = "betSelect";
-    label.textContent = "Bet amount";
-    const select = document.createElement("select");
-    select.id = "betSelect";
-    select.className = "pokie-examples-select";
-    availableBets.forEach((bet) => {
-        const option = document.createElement("option");
-        option.value = String(bet);
-        option.textContent = formatAmount(bet);
-        select.appendChild(option);
-    });
-    select.value = String(
-        currentBet !== undefined && availableBets.includes(currentBet) ? currentBet : availableBets[0],
-    );
-    select.addEventListener("change", () => onSelect(Number(select.value)));
-    const wrapper = document.createElement("div");
-    wrapper.className = "pokie-examples-option";
-    wrapper.append(label, select);
-    container.appendChild(wrapper);
+    renderOptionChips(container, "Bet", availableBets, currentBet, (bet) => formatAmount(bet), onSelect);
 }
 
 function renderModeControls(
@@ -718,31 +727,7 @@ function renderModeControls(
     currentModeId: string | undefined,
     onSelect: (modeId: string) => void,
 ): void {
-    clearChildren(container);
-    container.hidden = availableModeIds.length <= 1;
-    if (availableModeIds.length <= 1) {
-        return;
-    }
-    const label = document.createElement("label");
-    label.className = "pokie-examples-option-label";
-    label.htmlFor = "modeSelect";
-    label.textContent = "Bet mode";
-    const select = document.createElement("select");
-    select.id = "modeSelect";
-    select.className = "pokie-examples-select";
-    availableModeIds.forEach((modeId) => {
-        const option = document.createElement("option");
-        option.value = modeId;
-        option.textContent = modeId;
-        select.appendChild(option);
-    });
-    select.value =
-        currentModeId !== undefined && availableModeIds.includes(currentModeId) ? currentModeId : availableModeIds[0];
-    select.addEventListener("change", () => onSelect(select.value));
-    const wrapper = document.createElement("div");
-    wrapper.className = "pokie-examples-option";
-    wrapper.append(label, select);
-    container.appendChild(wrapper);
+    renderOptionChips(container, "Mode", availableModeIds, currentModeId, (modeId) => modeId, onSelect);
 }
 
 export const initializeUi = async (div: HTMLDivElement, customScenarios?: [string, string][]) => {
@@ -777,7 +762,7 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
         '<div id="modeControls" class="pokie-examples-options" hidden></div>' +
         "</section>" +
         '<section id="winningLines" class="pokie-examples-panel pokie-examples-wins" hidden>' +
-        '<h2>Winning combinations</h2><div id="winningLinesList" class="pokie-examples-win-list"></div>' +
+        '<h2>Winning combinations</h2><p class="pokie-examples-wins-help">Hover a win to trace its cells on the reels.</p><div id="winningLinesList" class="pokie-examples-win-list"></div>' +
         "</section>" +
         '<section id="customInfo" class="pokie-examples-custom"></section>' +
         '<section id="roundError" class="pokie-examples-panel pokie-examples-error" hidden>' +
@@ -840,9 +825,8 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
         elements.win.textContent = formatAmount(totalWin ?? 0);
         elements.winStat.classList.toggle("has-win", (totalWin ?? 0) > 0);
         const payoutMultiplier = totalWin !== undefined && bet !== undefined && bet !== 0 ? totalWin / bet : undefined;
-        elements.payoutMultiplier.hidden = payoutMultiplier === undefined || payoutMultiplier <= 0;
-        elements.payoutMultiplier.textContent =
-            payoutMultiplier !== undefined && payoutMultiplier > 0 ? `×${payoutMultiplier.toFixed(2)}` : "";
+        elements.payoutMultiplier.hidden = payoutMultiplier === undefined;
+        elements.payoutMultiplier.textContent = payoutMultiplier === undefined ? "" : `×${payoutMultiplier.toFixed(2)}`;
 
         renderGrid(elements.reels, playerRound.reelsSymbols);
         applyPersistentHighlights(elements.reels, highlights);

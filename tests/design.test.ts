@@ -75,6 +75,7 @@ describe("initializeUi example controls", () => {
         expect(style.textContent).toContain(".pokie-examples-cabinet");
         expect(style.textContent).toContain("@media (max-width: 520px)");
         expect(style.textContent).toContain(".pokie-examples-ui-button");
+        expect(style.textContent).not.toContain("gradient");
 
         expect(root.classList).toContain("pokie-examples-ui");
         expect(root.querySelector(".pokie-examples-reels-grid")).not.toBeNull();
@@ -82,6 +83,9 @@ describe("initializeUi example controls", () => {
         expect(root.querySelector("#credits")?.textContent).toBe("1,000");
         expect(root.querySelector("#bet")?.textContent).toBe("10");
         expect(root.querySelector("#win")?.textContent).toBe("0");
+        expect(root.querySelector("#payoutMultiplier")?.textContent).toBe("×0.00");
+        expect(root.querySelectorAll("#betControls .pokie-examples-option-button")).toHaveLength(2);
+        expect(root.querySelector("#betControls .is-selected")?.textContent).toBe("10");
 
         const playButton = root.querySelector<HTMLButtonElement>("#playButton")!;
         const winButton = root.querySelector<HTMLButtonElement>("#playWinButton")!;
