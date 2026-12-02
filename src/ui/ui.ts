@@ -63,6 +63,17 @@ const EXAMPLES_UI_CSS = `
     margin-bottom: 1.1rem;
     border-bottom: 1px solid #ddd7cb;
 }
+.pokie-examples-heading {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+.pokie-examples-mark {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+}
 .pokie-examples-kicker {
     margin: 0 0 .28rem;
     color: #7b8790;
@@ -737,9 +748,11 @@ export const initializeUi = async (div: HTMLDivElement, customScenarios?: [strin
     div.className = "pokie-examples-ui";
     div.innerHTML =
         '<header class="pokie-examples-ui-header">' +
+        '<div class="pokie-examples-heading">' +
+        '<img class="pokie-examples-mark" src="brand/pokie-icon-192.png" alt="" width="40" height="40">' +
         '<div><p class="pokie-examples-kicker">POKIE examples</p><h1>' +
         doc.title.replace(" with POKIE", "") +
-        '</h1></div><a class="pokie-examples-back" href="index.html">&larr; All examples</a></header>' +
+        '</h1></div></div><a class="pokie-examples-back" href="index.html">&larr; All examples</a></header>' +
         '<main class="pokie-examples-cabinet">' +
         '<section class="pokie-examples-screen" aria-label="Game screen">' +
         '<div id="reels" class="pokie-examples-reels"></div>' +

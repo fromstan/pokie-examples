@@ -1,6 +1,15 @@
-# POKIE Examples
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fromstan/pokie/master/docs/assets/brand/pokie-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/fromstan/pokie/master/docs/assets/brand/pokie-logo.png" alt="POKIE" width="280">
+  </picture>
+</p>
 
-[![Live demo](https://img.shields.io/website?url=https%3A%2F%2Ffromstan.github.io%2Fpokie-examples%2F&label=live%20demo)](https://fromstan.github.io/pokie-examples/)
+<h1 align="center">POKIE Examples</h1>
+
+<p align="center">
+  <a href="https://fromstan.github.io/pokie-examples/"><img src="https://img.shields.io/website?url=https%3A%2F%2Ffromstan.github.io%2Fpokie-examples%2F&label=live%20demo" alt="live demo"></a>
+</p>
 
 Complete video-slot games built with POKIE, covering lines, ways, clusters, free games, respins,
 growing grids, value pays, mixed evaluators and verifiable spins.
