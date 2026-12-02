@@ -31,6 +31,14 @@
                 max-width: 640px;
             }
 
+            .brand-mark {
+                width: 44px;
+                height: 44px;
+                margin-right: 0.4rem;
+                border-radius: 10px;
+                vertical-align: -0.35rem;
+            }
+
             .game-card {
                 border: none;
                 border-radius: 12px;
@@ -60,11 +68,14 @@
         <script type="module" src="src/index-illustrations.ts"></script>
 
         <title>POKIE examples</title>
+
+        <link rel="icon" type="image/png" sizes="32x32" href="brand/pokie-icon-32.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="brand/apple-touch-icon.png" />
     </head>
     <body>
         <div class="container" style="max-width: 760px">
             <div class="page-header">
-                <h1>POKIE examples</h1>
+                <h1><img src="brand/pokie-icon-192.png" alt="" width="44" height="44" class="brand-mark" />POKIE examples</h1>
                 <p class="text-muted">
                     Video slot game mechanics implemented with
                     <a href="https://github.com/fromstan/pokie">POKIE</a>, a server-side video slot game logic
